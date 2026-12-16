@@ -192,12 +192,30 @@ async fn event_handler(
             };
             if !muted_status && !current_list.contains(&new_message.author.id) {
                 keywords::lunko_spawn(ctx.clone(), new_message.clone()).await?;
-                if message_content.contains("lunk") && !message_content.contains("!lunko") {
-                    keywords::lunk_keyword(ctx.clone(), new_message.clone()).await?;
-                    if !&new_message.author.bot {
-                        keywords::lunko_status_response(0, ctx.clone(), new_message.clone()).await?;
+                match message_content.clone() {
+                    msg if msg.contains("lunk") => {
+                        if !msg.contains("!lunko") {
+                            keywords::lunk_keyword(ctx.clone(), new_message.clone()).await?;
+                            if !&new_message.author.bot {
+                                keywords::lunko_status_response(0, ctx.clone(), new_message.clone()).await?;
+                            }
+                        }
+                    },
+                    msg if msg.contains("chris nylon") => {
+                        keywords::lunko_status_response(1, ctx.clone(), new_message.clone()).await?;
+                    },
+                    msg if msg.contains("technology connections") => {
+                        keywords::lunko_status_response(2, ctx.clone(), new_message.clone()).await?;
+
+                    },
+                    msg if msg.contains("dankpods") => {
+                        keywords::lunko_status_response(3, ctx.clone(), new_message.clone()).await?;
+
+                    },
+                    _ => {
+                        // nothing to see, pass
                     }
-                }
+                };
                 if message_content.contains("shinx") {
                     keywords::shinx_keyword(ctx.clone(), new_message.clone(), message_content.clone()).await?;
                 };
@@ -206,15 +224,6 @@ async fn event_handler(
                 };
                 if message_content.contains("hello shidbot") {
                     keywords::hello_shidbot(ctx.clone(), new_message.clone()).await?;
-                }
-                if message_content.contains("chris nylon") {
-                    keywords::lunko_status_response(1, ctx.clone(), new_message.clone()).await?;
-                }
-                if message_content.contains("technology connections") {
-                    keywords::lunko_status_response(2, ctx.clone(), new_message.clone()).await?;
-                }
-                if message_content.contains("dankpods") || message_content.contains("frank") {
-                    keywords::lunko_status_response(3, ctx.clone(), new_message.clone()).await?;
                 }
             }
                 if message_content.contains("1239") {
