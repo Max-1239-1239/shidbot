@@ -497,14 +497,14 @@ pub async fn rotation(
         };
     };
     let reply = {
-        let current_time: usize = Timestamp::now().timestamp() as usize;
-        let mut check_node: usize = 1;
+        let current_time: i64 = Timestamp::now().unix_timestamp() + (time_from_now * 3600.0).round() as i64;
+        let mut check_node: usize = 0;
         let node = loop {
-            let node_end_time: usize = Timestamp::parse(&resp["data"]["regularSchedules"]["nodes"][check_node]["endTime"].clone().to_string()).unwrap().timestamp() as usize;
-            if current_time > node_end_time {
-                break check_node - 1;
-            } else if check_node == 12 {
-                break 12;
+            let node_end_time: i64 = Timestamp::parse(&resp["data"]["regularSchedules"]["nodes"][check_node]["endTime"].clone().to_string().replace("\"", "")).unwrap().unix_timestamp();
+            if current_time <= node_end_time {
+                break check_node;
+            } else if check_node == 11 {
+                break 11;
             } else {
                 check_node += 1;
                 continue;
