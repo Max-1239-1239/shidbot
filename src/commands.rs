@@ -475,14 +475,27 @@ pub async fn jolteon_collection(
 
 /// Get Splatoon 3 map data
 #[poise::command(slash_command, prefix_command)]
-pub async fn splatoonmaps(
+pub async fn rotation(
     ctx: Context<'_>,
     time_from_now: f32
 ) -> Result<(), Error> {
-    let resp = reqwest::get("https://splatoon3.ink/data/schedules.json")
-    .await?
-    .json::<serde_json::Value>()
-    .await?;
+    let mut attempts = 0;
+    let resp = loop {
+        attempts += 1;
+        let resp = reqwest::get("https://splatoon3.ink/data/schedules.json")
+            .await?;
+        if resp.status().as_u16() != 404 {
+            let json_resp = resp.json::<serde_json::Value>().await?;
+            break json_resp;
+        } else {
+            if attempts > 3 {
+                ctx.say("i couldn't find the data, sorry :(").await?;
+                return Ok(());
+            } else {
+                continue;
+            }
+        };
+    };
     let reply = {
         let node = (time_from_now / 2.0).round() as usize; 
         let raw_turf_data = resp["data"]["regularSchedules"]["nodes"][node]["regularMatchSetting"].clone();

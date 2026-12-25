@@ -84,7 +84,7 @@ async fn main() {
             commands::unshid(),
             commands::jolteon(),
             commands::jolteon_collection(),
-            commands::splatoonmaps(),
+            commands::rotation(),
         ], 
         prefix_options: poise::PrefixFrameworkOptions {
             prefix: Some("!".into()),
@@ -206,11 +206,9 @@ async fn event_handler(
                     },
                     msg if msg.contains("technology connections") => {
                         keywords::lunko_status_response(2, ctx.clone(), new_message.clone()).await?;
-
                     },
                     msg if msg.contains("dankpods") => {
                         keywords::lunko_status_response(3, ctx.clone(), new_message.clone()).await?;
-
                     },
                     _ => {
                         // nothing to see, pass
