@@ -21,18 +21,14 @@ use commands::config_access;
 use poise::{serenity_prelude as serenity};
 use ::serenity::model::id::UserId;
 use tokio::fs;
-use std::{fmt::Write, io::Read, sync::Arc, time::Duration};
+use std::{fmt::Write, io::Read};
 use std::{fs::File as TokenFile};
 use crate::commands::config_access::ConfigOption;
 use crate::commands::utils;
 
+struct Data {} // serenity data
 type Error = Box<dyn std::error::Error + Send + Sync>;
 type Context<'a> = poise::Context<'a, Data, Error>;
-
-#[derive(Debug)]
-pub struct Data {
-    // this is just kinda here as part of the quickstart stuff, its presence seems important but i dont use it
-}
 
 async fn on_error(error: poise::FrameworkError<'_, Data, Error>) {
     match error {
@@ -63,52 +59,6 @@ async fn on_error(error: poise::FrameworkError<'_, Data, Error>) {
 
 #[tokio::main]
 async fn main() {
-    tracing_subscriber::fmt::init();
-    let options = poise::FrameworkOptions {
-        commands: vec![
-            commands::about(), 
-            commands::ping(), 
-            commands::lunko(), 
-            commands::echo(), 
-            commands::mutelist(),
-            commands::mute(),
-            commands::config(),
-            commands::ban(),
-            commands::whois(),
-            commands::whoisglobal(),
-            commands::scramble(),
-            commands::reverse(),
-            commands::customalert(),
-            commands::shinx(),
-            commands::shinx_collection(),
-            commands::unshid(),
-            commands::jolteon(),
-            commands::jolteon_collection(),
-            commands::splatoonmaps(),
-        ], 
-        prefix_options: poise::PrefixFrameworkOptions {
-            prefix: Some("!".into()),
-            edit_tracker: Some(Arc::new(poise::EditTracker::for_timespan(
-                Duration::from_secs(3600),
-            ))),
-            ..Default::default()
-        },
-        on_error: |error| Box::pin(on_error(error)),
-        command_check: Some(|ctx| {
-            Box::pin(async move {
-                if ctx.author().id == 123456789 {
-                    return Ok(false);
-                }
-                Ok(true)
-            })
-        }),
-        skip_checks_for_owners: false,
-        event_handler: |ctx, event, framework, data| {
-            Box::pin(event_handler(ctx, event, framework, data))
-        },
-        ..Default::default()
-    };
-
     let framework = poise::Framework::builder()
         .setup(move |ctx, ready, framework| {
             Box::pin(async move {
@@ -120,7 +70,38 @@ async fn main() {
                 })
             })
         })
-        .options(options)
+        .options(poise::FrameworkOptions {
+            commands: vec![ // set list of commands
+                commands::about(), 
+                commands::ping(), 
+                commands::lunko(), 
+                commands::echo(), 
+                commands::mutelist(),
+                commands::mute(),
+                commands::config(),
+                commands::ban(),
+                commands::whois(),
+                commands::whoisglobal(),
+                commands::scramble(),
+                commands::reverse(),
+                commands::customalert(),
+                commands::shinx(),
+                commands::shinx_collection(),
+                commands::unshid(),
+                commands::jolteon(),
+                commands::jolteon_collection(),
+                commands::rotation(),        
+            ],
+            prefix_options: poise::PrefixFrameworkOptions { // set prefix to !
+                prefix: Some("!".into()),
+                ..Default::default()
+            },
+            on_error: |error| Box::pin(on_error(error)), // error handling
+            event_handler: |ctx, event, framework, data| { // event handling (see event_handler())
+                Box::pin(event_handler(ctx, event, framework, data))
+            },
+            ..Default::default() // set rest of options to default
+        })
         .build();
     let config_file_check = fs::read("dependencies/data/config.json").await; 
     match config_file_check {
@@ -132,14 +113,13 @@ async fn main() {
     let _ = config_access::config_edit(ConfigOption::StartupRun(false)).await;
     let mut token = String::new();
     let _ = TokenFile::open("dependencies/data/token.txt").unwrap().read_to_string(&mut token); // Grabs token from file & writes it to the token variable
-    let intents =
-        serenity::GatewayIntents::non_privileged() | serenity::GatewayIntents::MESSAGE_CONTENT;
+    let intents = serenity::GatewayIntents::non_privileged() | serenity::GatewayIntents::MESSAGE_CONTENT;
 
-    let client = serenity::ClientBuilder::new(&token, intents)
+    let client = serenity::ClientBuilder::new(&token, intents) // set up the client
         .framework(framework)
         .await;
 
-    client.unwrap().start().await.unwrap();
+    client.unwrap().start().await.unwrap(); // start up the discord client
 }
 
 async fn event_handler(
@@ -148,7 +128,7 @@ async fn event_handler(
     _framework: poise::FrameworkContext<'_, Data, Error>,
     _data: &Data,
 ) -> Result<(), Error> {
-    let run_startup = {
+    let run_startup = { // runs shidbot's startup code when the bot boots up
         match config_access::config_read(8).unwrap() {
             ConfigOption::StartupRun(x) => {
                 let current = x;
@@ -192,12 +172,28 @@ async fn event_handler(
             };
             if !muted_status && !current_list.contains(&new_message.author.id) {
                 keywords::lunko_spawn(ctx.clone(), new_message.clone()).await?;
-                if message_content.contains("lunk") && !message_content.contains("!lunko") {
-                    keywords::lunk_keyword(ctx.clone(), new_message.clone()).await?;
-                    if !&new_message.author.bot {
-                        keywords::lunko_status_response(0, ctx.clone(), new_message.clone()).await?;
+                match message_content.clone() {
+                    msg if msg.contains("lunk") => {
+                        if !msg.contains("!lunko") {
+                            keywords::lunk_keyword(ctx.clone(), new_message.clone()).await?;
+                            if !&new_message.author.bot {
+                                keywords::lunko_status_response(0, ctx.clone(), new_message.clone()).await?;
+                            }
+                        }
+                    },
+                    msg if msg.contains("chris nylon") => {
+                        keywords::lunko_status_response(1, ctx.clone(), new_message.clone()).await?;
+                    },
+                    msg if msg.contains("technology connections") => {
+                        keywords::lunko_status_response(2, ctx.clone(), new_message.clone()).await?;
+                    },
+                    msg if msg.contains("dankpods") => {
+                        keywords::lunko_status_response(3, ctx.clone(), new_message.clone()).await?;
+                    },
+                    _ => {
+                        // nothing to see, pass
                     }
-                }
+                };
                 if message_content.contains("shinx") {
                     keywords::shinx_keyword(ctx.clone(), new_message.clone(), message_content.clone()).await?;
                 };
@@ -206,15 +202,6 @@ async fn event_handler(
                 };
                 if message_content.contains("hello shidbot") {
                     keywords::hello_shidbot(ctx.clone(), new_message.clone()).await?;
-                }
-                if message_content.contains("chris nylon") {
-                    keywords::lunko_status_response(1, ctx.clone(), new_message.clone()).await?;
-                }
-                if message_content.contains("technology connections") {
-                    keywords::lunko_status_response(2, ctx.clone(), new_message.clone()).await?;
-                }
-                if message_content.contains("dankpods") || message_content.contains("frank") {
-                    keywords::lunko_status_response(3, ctx.clone(), new_message.clone()).await?;
                 }
             }
                 if message_content.contains("1239") {

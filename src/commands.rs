@@ -475,16 +475,41 @@ pub async fn jolteon_collection(
 
 /// Get Splatoon 3 map data
 #[poise::command(slash_command, prefix_command)]
-pub async fn splatoonmaps(
+pub async fn rotation(
     ctx: Context<'_>,
     time_from_now: f32
 ) -> Result<(), Error> {
-    let resp = reqwest::get("https://splatoon3.ink/data/schedules.json")
-    .await?
-    .json::<serde_json::Value>()
-    .await?;
+    let mut attempts = 0;
+    let resp = loop {
+        attempts += 1;
+        let resp = reqwest::get("https://splatoon3.ink/data/schedules.json")
+            .await?;
+        if resp.status().as_u16() != 404 {
+            let json_resp = resp.json::<serde_json::Value>().await?;
+            break json_resp;
+        } else {
+            if attempts > 3 {
+                ctx.say("i couldn't find the data, sorry :(").await?;
+                return Ok(());
+            } else {
+                continue;
+            }
+        };
+    };
     let reply = {
-        let node = (time_from_now / 2.0).round() as usize; 
+        let current_time: i64 = Timestamp::now().unix_timestamp() + (time_from_now * 3600.0).round() as i64;
+        let mut check_node: usize = 0;
+        let node = loop {
+            let node_end_time: i64 = Timestamp::parse(&resp["data"]["regularSchedules"]["nodes"][check_node]["endTime"].clone().to_string().replace("\"", "")).unwrap().unix_timestamp();
+            if current_time <= node_end_time {
+                break check_node;
+            } else if check_node == 11 {
+                break 11;
+            } else {
+                check_node += 1;
+                continue;
+            }
+        };
         let raw_turf_data = resp["data"]["regularSchedules"]["nodes"][node]["regularMatchSetting"].clone();
         if raw_turf_data["vsStages"][0]["name"].to_string() == "null" {
             let reply = CreateReply::default()
