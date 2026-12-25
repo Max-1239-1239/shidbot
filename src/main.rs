@@ -60,6 +60,16 @@ async fn on_error(error: poise::FrameworkError<'_, Data, Error>) {
 #[tokio::main]
 async fn main() {
     let framework = poise::Framework::builder()
+        .setup(move |ctx, ready, framework| {
+            Box::pin(async move {
+                println!("Logged in as {}", ready.user.name);
+                let _ = log::log_to_file("Logged in".to_owned());
+                poise::builtins::register_globally(ctx, &framework.options().commands).await?;
+                Ok(Data {
+                    //
+                })
+            })
+        })
         .options(poise::FrameworkOptions {
             commands: vec![ // set list of commands
                 commands::about(), 
