@@ -34,33 +34,15 @@ pub fn config_read(field: u8) -> Result<ConfigOption , Error> { // Used to read 
     let json_data = fs::read_to_string("dependencies/data/config.json")?;
     let current_read: Config = serde_json::from_str(&json_data)?;
     match field { // this matches the field argument to the desired field and returns the desired data
-        0 => {
-            return Ok(ConfigOption::LunkoChance(current_read.lunko_chance));
-        },
-        1 => {
-            return Ok(ConfigOption::MuteList(current_read.mute_list));
-        },
-        2 => {
-            return Ok(ConfigOption::Muted(current_read.muted));
-        },
-        3 => {
-            return Ok(ConfigOption::CustomAlertActive(current_read.custom_alert_active));
-        },
-        4 => {
-            return Ok(ConfigOption::InactivityAlertActive(current_read.inactivity_alert_active));
-        },
-        5 => {
-            return Ok(ConfigOption::BotAdmins(current_read.bot_admins));
-        },
-        6 => {
-            return Ok(ConfigOption::CustomAlertTargetChannel(current_read.custom_alert_target_channel.0, current_read.custom_alert_target_channel.1));
-        },
-        7 => {
-            return Ok(ConfigOption::ShidbotAlertTargetChannel(current_read.shidbot_alert_target_channel.0 , current_read.shidbot_alert_target_channel.1, current_read.shidbot_alert_target_channel.2));
-        },
-        8 => {
-            return Ok(ConfigOption::StartupRun(current_read.startup_run));
-        }
+        0 => {return Ok(ConfigOption::LunkoChance(current_read.lunko_chance));},
+        1 => {return Ok(ConfigOption::MuteList(current_read.mute_list));},
+        2 => {return Ok(ConfigOption::Muted(current_read.muted));},
+        3 => {return Ok(ConfigOption::CustomAlertActive(current_read.custom_alert_active));},
+        4 => {return Ok(ConfigOption::InactivityAlertActive(current_read.inactivity_alert_active));},
+        5 => {return Ok(ConfigOption::BotAdmins(current_read.bot_admins));},
+        6 => {return Ok(ConfigOption::CustomAlertTargetChannel(current_read.custom_alert_target_channel.0, current_read.custom_alert_target_channel.1));},
+        7 => {return Ok(ConfigOption::ShidbotAlertTargetChannel(current_read.shidbot_alert_target_channel.0 , current_read.shidbot_alert_target_channel.1, current_read.shidbot_alert_target_channel.2));},
+        8 => {return Ok(ConfigOption::StartupRun(current_read.startup_run));}
         _ => {
             panic!("Field argument out of bounds.");
         }
