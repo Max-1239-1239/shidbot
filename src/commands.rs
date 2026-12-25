@@ -497,7 +497,19 @@ pub async fn rotation(
         };
     };
     let reply = {
-        let node = (time_from_now / 2.0).round() as usize; 
+        let current_time: usize = Timestamp::now().timestamp() as usize;
+        let mut check_node: usize = 1;
+        let node = loop {
+            let node_end_time: usize = Timestamp::parse(&resp["data"]["regularSchedules"]["nodes"][check_node]["endTime"].clone().to_string()).unwrap().timestamp() as usize;
+            if current_time > node_end_time {
+                break check_node - 1;
+            } else if check_node == 12 {
+                break 12;
+            } else {
+                check_node += 1;
+                continue;
+            }
+        };
         let raw_turf_data = resp["data"]["regularSchedules"]["nodes"][node]["regularMatchSetting"].clone();
         if raw_turf_data["vsStages"][0]["name"].to_string() == "null" {
             let reply = CreateReply::default()
